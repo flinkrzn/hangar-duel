@@ -1,6 +1,6 @@
 # Hangar Duel
 
-Private Windows playtest build of a two-player shooter set in an industrial hangar.
+Windows playtest build of a two-player shooter set in an industrial hangar.
 
 ## Download
 
@@ -40,6 +40,6 @@ Verified with an Editor host and a standalone client joining the same internet r
 
 ## Access
 
-This repository and its releases are private. Only the owner and explicitly authorized users can access them. An invitation to the repository is required for a friend to download directly from GitHub; alternatively, the owner can send the downloaded archive.
+This repository and its releases are public. Anyone with the release link can download the game without an invitation.
 
 Third-party assets retain their original licenses. The included Roboto Condensed font uses the SIL Open Font License; its license is included in the game archive.

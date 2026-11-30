@@ -4,7 +4,7 @@ Windows playtest build of a two-player shooter set in an industrial hangar.
 
 ## Download
 
-Open **Releases** and download `HangarDuel-Online-Menu-20261130.zip`. Extract the entire archive before launching `HangarDuel.exe`. Unity is not required. Both players must use the same version.
+Open **Releases** and download `HangarDuel-Online-Music-20261130.zip`. Extract the entire archive before launching `HangarDuel.exe`. Unity is not required. Both players must use the same version.
 
 ## Play with a friend
 
@@ -16,6 +16,10 @@ Open **Releases** and download `HangarDuel-Online-Menu-20261130.zip`. Extract th
 The current game interface uses Russian labels: **МУЛЬТИПЛЕЕР**, **СЕТЬ: ИНТЕРНЕТ**, **СОЗДАТЬ КОМНАТУ**, **СКОПИРОВАТЬ КОД**, **ПОДКЛЮЧИТЬСЯ**.
 
 The host must stay in the game. The room supports two players and contains no bots. **Enter Hangar** on the home screen starts an offline preview.
+
+## Creator and menu music
+
+Created by **DmiTRICH**. The original ambient score **Night Signal** is included under CC0 1.0. Menu music has an independent volume slider in Settings → Audio, fades out during gameplay and resumes in menus.
 
 ## Controls
 

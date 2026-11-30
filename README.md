@@ -4,7 +4,12 @@ Windows playtest build of a two-player shooter set in an industrial hangar.
 
 ## Download
 
-Open **Releases** and download `HangarDuel-Online-Music-20261130.zip`. Extract the entire archive before launching `HangarDuel.exe`. Unity is not required. Both players must use the same version.
+Open **Releases** and download `HangarDuel-Pustoshi-20261130.zip`. Extract the entire archive before launching `HangarDuel.exe`. Unity is not required. Both players must use the same version.
+
+## Maps
+
+- **Hangar** supports offline exploration and online duels.
+- **Pustoshi** is a moonlit settlement for offline play. Select **Карты → Пустоши → Играть → Войти на карту**.
 
 ## Play with a friend
 

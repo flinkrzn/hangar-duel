@@ -1,89 +1,75 @@
 # Hangar Duel
 
-Игра DmiTRICH для Windows x64. В текущей версии две карты, меню на русском языке, настройки экрана, графики и звука.
+A Windows x64 multiplayer shooter prototype by **DmiTRICH**, built with Unity Netcode for GameObjects and Unity Relay.
 
-**[Скачать полную сборку игры](https://github.com/flinkrzn/hangar-duel/releases/latest)**
+**[Download the latest playable release](https://github.com/flinkrzn/hangar-duel/releases/latest)**
 
-## Установка и запуск
+## Install
 
-1. Откройте выпуск и скачайте **HangarDuel-Pustoshi-20261130.zip** в разделе **Assets**.
-2. Распакуйте весь ZIP в отдельную папку и запустите **HangarDuel.exe**. Unity устанавливать не нужно.
+1. Open the latest release and download **HangarDuel-win-x64.zip** under **Assets**.
+2. Extract the entire archive to a separate folder.
+3. Run **HangarDuel.exe**. Unity Editor is not required.
 
-## Карты
+If you already use the Hangar Duel launcher, check for updates there. The launcher can install the new release without being reinstalled. Both players must use the same game version; the current 0.2.0 build is incompatible with the old 0.1.x builds.
 
-- **Пустоши** — одиночный осмотр ночного посёлка. В меню выберите **Карты → Пустоши → Играть → Войти на карту**.
-- **Ангар** — одиночный осмотр и сетевая дуэль. Для одиночного запуска выберите **Карты → Ангар → Играть → Войти на карту**.
+## Current release
 
-## Как сыграть с другом
+Version **0.2.0 — Server Browser & Alteruna Update** includes:
 
-1. Оба скачайте и запустите одну версию игры.
-2. Создатель открывает **Мультиплеер**, оставляет режим **Интернет** и нажимает **Создать комнату**.
-3. После загрузки нажмите **Esc → Мультиплеер → Скопировать код** и отправьте его другу.
-4. Друг вводит код в разделе **Мультиплеер** и нажимает **Подключиться**. Создатель остаётся в игре, пока открыт матч.
+- A live room browser with search, filters, sorting, pagination, and automatic refresh.
+- Public, password-protected, and private rooms. Private rooms are joined by invitation code.
+- Host-selected Hangar and Pustoshi maps, offline exploration, and internet duels for two players.
+- The Soldier_ru_03 character with Alteruna-based movement, animations, hand IK, and a Compact East pistol.
+- First- and third-person perspectives, aiming, reloading, hit regions, death, and respawning.
+- The updated menu and HUD, minimap, crosshair, combat awards, flashlight, impacts, and footsteps.
 
-## Управление
-
-| Клавиша | Действие |
-|---|---|
-| WASD / мышь | Движение / обзор |
-| ЛКМ / ПКМ | Стрельба от третьего лица / прицеливание от первого лица |
-| Пробел / левый Ctrl | Прыжок / приседание |
-| C на бегу | Подкат |
-| R / V | Перезарядка / режим огня |
-| L / Esc | Фонарик / меню |
-
-## English
-
-
-Windows playtest build of a two-player shooter set in an industrial hangar.
-
-## Download
-
-Open **Releases** and download `HangarDuel-Pustoshi-20261130.zip`. Extract the entire archive before launching `HangarDuel.exe`. Unity is not required. Both players must use the same version.
-
-## Maps
-
-- **Hangar** supports offline exploration and online duels.
-- **Pustoshi** is a moonlit settlement for offline play. Select **Карты → Пустоши → Играть → Войти на карту**.
+The game interface currently uses Russian labels. This is a development prototype.
 
 ## Play with a friend
 
-1. Open **Multiplayer** and keep **Internet** selected.
-2. The host selects **Create Room**. After entering the hangar, press **Escape → Multiplayer → Copy Code** and share the invitation code with the other player.
-3. The other player enters that code and selects **Connect**.
-4. Use **Escape → Multiplayer → End Match** to leave.
+1. Both players install the same release.
+2. The host opens multiplayer (**СЕТЕВАЯ ИГРА**), creates a room (**СОЗДАТЬ КОМНАТУ**), and selects the map and room access settings.
+3. The other player finds the public room in the browser, or chooses **ПОДКЛЮЧИТЬСЯ ПО КОДУ** and enters the host's invitation code.
+4. Enter the room password if one is required.
+5. The host must remain in the game. Leaving ends the hosted session; host migration is not supported.
 
-The current game interface uses Russian labels: **МУЛЬТИПЛЕЕР**, **СЕТЬ: ИНТЕРНЕТ**, **СОЗДАТЬ КОМНАТУ**, **СКОПИРОВАТЬ КОД**, **ПОДКЛЮЧИТЬСЯ**.
-
-The host must stay in the game. The room supports two players and contains no bots. **Enter Hangar** on the home screen starts an offline preview.
-
-## Creator and menu music
-
-Created by **DmiTRICH**. The original ambient score **Night Signal** is included under CC0 1.0. Menu music has an independent volume slider in Settings → Audio, fades out during gameplay and resumes in menus.
+An internet connection is required for Unity Services and Relay. Offline exploration does not require hosting a multiplayer room. Online duels contain no bots.
 
 ## Controls
 
 | Input | Action |
 |---|---|
-| WASD / mouse | Move / look |
-| Left mouse | Third-person fire |
-| Right mouse | First-person aim |
+| WASD | Move |
+| Mouse | Look |
+| Left Shift | Sprint |
 | Space | Jump |
-| Left Ctrl | Crouch |
-| C while running | Slide |
-| R / V | Reload / switch fire mode |
-| L / Escape | Flashlight / menu |
+| Left mouse button | Fire |
+| Right mouse button | Aim |
+| R | Reload |
+| V | Switch first-/third-person perspective |
+| L | Flashlight |
+| Escape | Menu |
+| Tab | Scoreboard |
 
-Display, graphics, framerate and sound settings are available from the menu.
+Crouch and slide are not enabled in the current character prototype. Display, graphics, and audio settings are available from the menu.
 
-## Build contents and validation
+## Combat rules
 
-This repository distributes the playable build and instructions; the Unity project and raw third-party assets are not included. The release contains the hangar, Manny, online duel, new frontend, loading screen and custom cursor.
+The pistol has a 19-round magazine, a 0.2-second firing interval, and a 2.35-second reload. Players have 100 HP. Head hits deal 100 damage, torso hits 40, and limb hits 20. Respawning takes three seconds. The server resolves ammunition, hits, damage, death, and respawning.
 
-Verified with an Editor host and a standalone client joining the same internet room: two participants at opposite spawn points, health replication, menu access and clean session exit. A second physical computer and its network have not yet been tested.
+## Verification
 
-## Access
+The current Hangar internet flow was tested on December 11, 2026 using two real Multiplayer Play Mode processes connected through Unity Relay. Joining, movement in both directions, firing, ammunition, reloading, server-resolved damage, death, respawning, disconnecting, reconnecting by invitation code, and host shutdown passed.
 
-This repository and its releases are public. Anyone with the release link can download the game without an invitation.
+Both processes ran on one PC. A second physical computer and a different household network have not yet been verified. See the release notes for build-specific checks and limitations.
 
-Third-party assets retain their original licenses. The included Roboto Condensed font uses the SIL Open Font License; its license is included in the game archive.
+## Launcher news
+
+The launcher's project news tab reads [news.json](https://github.com/flinkrzn/hangar-duel/blob/main/news.json). News appears after refreshing the news tab or restarting the launcher; a launcher reinstall is not required.
+
+## Credits and distribution
+
+Created by **DmiTRICH**. The original menu ambient score **Night Signal** is available under CC0 1.0. Third-party assets retain their respective licenses.
+
+This public repository distributes compiled game releases and player instructions. The Unity project and raw third-party assets are not included. Anyone with the release link can download the public build.
+

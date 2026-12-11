@@ -6,7 +6,7 @@ A Windows x64 multiplayer shooter prototype by **DmiTRICH**, built with Unity Ne
 
 ## Install with the launcher
 
-[Download HangarDuelLauncherSetup.exe — Windows x64, version 1.0.2](https://github.com/flinkrzn/hangar-duel/releases/download/v0.2.0-server-browser/HangarDuelLauncherSetup.exe).
+[Download HangarDuelLauncherSetup.exe — Windows x64, version 0.2.0](https://github.com/flinkrzn/hangar-duel/releases/download/v0.2.0-server-browser/HangarDuelLauncherSetup.exe).
 
 Run the installer, open Hangar Duel Launcher, and use it to install or update the game. Existing users of launcher 1.0.2 do not need to reinstall it.
 

@@ -42,10 +42,18 @@ dialog .perk{display:block;width:94%;margin:12px auto;padding:15px;background:#a
 .trap-grid canvas,.trap-row canvas{position:static;display:block;width:100%;height:auto;max-height:58px;object-fit:contain;pointer-events:none}
 .trap-row canvas{max-height:42px}
 @media(max-width:410px){.trap-row{gap:3px}dialog{padding:10px}}
+
+#apocalypse{display:block;margin:10px auto 0;padding:9px 16px;background:#491d35;border:1px solid #ffbd52;border-radius:20px;color:#fff4db;font-size:13px}
+#action-controls{position:fixed;left:25%;right:25%;bottom:10%;display:flex;justify-content:center;gap:8px;pointer-events:none}
+#action-controls button{min-height:44px;background:#231b30;color:#fff3d4;border:2px solid #f48f50;border-radius:16px;padding:8px 11px;font-size:13px;touch-action:none;white-space:nowrap}
+#action-controls button:disabled{opacity:.68}
+#action-controls #dragon.ready{background:#a93927}
+#notice{max-width:94vw;white-space:normal;text-align:center}
+@media(max-height:500px){#apocalypse{margin-top:5px;padding:5px 12px}#action-controls{bottom:9%}#action-controls button{min-height:38px}}
 </style><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><audio id="music" src="song.mp3" preload="auto" loop></audio><dialog id="panel"></dialog>
 <canvas id=c></canvas><main><header><span id=brand>◈　ПУТЬ ТЕНИ</span><div><span id=wallet></span><button id=full aria-label="На весь экран">⛶</button> <button hidden id=pause aria-label="Пауза">Ⅱ</button> <button id=sound aria-label="Звук"><svg viewBox="0 0 24 24"><path d="M2 9H7L13 4V20L7 15H2Z"/><path id=waves d="M16 8Q20 12 16 16M19 5Q26 12 19 19" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div></header>
 <div id=hud hidden><progress id=bar max=100></progress> <span id=pct></span></div>
-<section id=menu><small id=sub>БЕГ ПО КРЫШАМ</small><h1 id=titleText>КОТАНА</h1><div id=result></div><button id=play>▶　ИГРАТЬ</button><div id=tools><button id=atlas>Карта</button><button id=infinite aria-label="Бесконечный режим">∞ Забег</button><button id=prizes>Награды</button><button id=shop>Магазин</button><button id=edit>Редактор</button></div><button id=loadout>Питомцы и режимы</button></section><div id=powers hidden><button id=slow>◷ Время</button><button id=dash>» Рывок</button></div><div id=notice></div><div id=note></div>
+<section id=menu><small id=sub>БЕГ ПО КРЫШАМ</small><h1 id=titleText>КОТАНА</h1><div id=result></div><button id=play>▶　ИГРАТЬ</button><div id=tools><button id=atlas>Карта</button><button id=infinite aria-label="Бесконечный режим">∞ Забег</button><button id=prizes>Награды</button><button id=shop>Магазин</button><button id=edit>Редактор</button></div><button id=loadout>Питомцы и режимы</button><button id=apocalypse>⚡ Апокалипсис</button></section><div id=action-controls hidden><button id=blade>⚔ Удар</button><button id=dragon disabled>🐉 0%</button></div><div id=powers hidden><button id=slow>◷ Время</button><button id=dash>» Рывок</button></div><div id=notice></div><div id=note></div>
 <footer id=foot><div id=hint>Пробел или касание — прыжок</div><div id=levels><button class=arrow id=prev>‹</button><div><div id=level></div><div id=best></div></div><button class=arrow id=next>›</button></div><button id=practice>⚑　Тренировка</button></footer></main>
 <script>
 const $=id=>document.getElementById(id),music=$('music'),panel=$('panel'),c=$('c'),brand=$('brand'),wallet=$('wallet'),full=$('full'),pause=$('pause'),sound=$('sound'),waves=$('waves'),hud=$('hud'),bar=$('bar'),pct=$('pct'),menu=$('menu'),sub=$('sub'),titleText=$('titleText'),play=$('play'),tools=$('tools'),shop=$('shop'),edit=$('edit'),note=$('note'),foot=$('foot'),hint=$('hint'),levels=$('levels'),prev=$('prev'),level=$('level'),best=$('best'),next=$('next'),practice=$('practice'),g=c.getContext('2d'),ink='#191c20',red='#e43c29',cream='#fff0d6',tau=Math.PI*2
@@ -103,6 +111,7 @@ let hard=false,hp=3,combo=0,peak=0,damage=0,mark=0,grade=0,elapsed=0,replay=[],g
 function stars(n){return '★'.repeat(n)+'☆'.repeat(3-n)}
 function applyControls(){
  powers.style.flexDirection=data.leftHand?'row-reverse':'row'
+ $('action-controls').style.flexDirection=powers.style.flexDirection
 }
 function touchMenu(){
  popup('Управление', '<p>Расположение рывка</p>'+['Справа','Слева'].map((n,i)=>'<button class="'+(Number(data.leftHand)===i?'chosen':'')+'" onclick="changeControl(0,'+i+')">'+n+'</button>').join('')+'<p>Обе кнопки работают одновременно с касанием игрового поля.</p><button onclick="changeControl(1)">Подсказки · '+(data.tips?'вкл':'выкл')+'</button><button onclick="changeControl(2)">Меньше эффектов · '+(data.calm?'вкл':'выкл')+'</button><p>Упрощённый режим убирает тряску, молнии и вспышку при поражении.</p>')
@@ -142,8 +151,9 @@ function record(dt){
  while(elapsed*20>=replay.length)replay.push([Math.round(x),Math.round(y),fly?2:flip?1:0])
 }
 function setTrack(){
- if(track===world)return
- track=world;music.src=world?'world'+world+'.mp3':'song.mp3'
+ const nextTrack=apocalypse?4:world
+ if(track===nextTrack)return
+ track=nextTrack;music.src=apocalypse?"apocalypse.mp3":world?'world'+world+'.mp3':'song.mp3'
  if(state==='run'&&L===21)music.play().catch(()=>{})
 }
 function perfect(){
@@ -184,6 +194,14 @@ function companions(a,z){
 const benefits=['Сердце · +1 жизнь','Барьер · щит','Молния · рывок чаще','Север · шире ворота','Золото · +1 за монету','Пламя · ярость дольше','Сфера · магнит','Импульс · долгая защита']
 let run={},special={},eventName='',tiny=false,wall=false,arena=0,streak=0,choice=[],rage=0
 function finishBoard(){
+ if(apocalypse){
+  const meters=Math.floor(distance())
+  const record=meters>action.previous
+  sub.textContent=(record?'НОВЫЙ РЕКОРД · ':'РЕКОРД · ')+(data.apocalypseRecord||0)+' М'
+  result.className='summary'
+  result.innerHTML='<span><b>'+action.wins+'</b>Боссы</span><span><b>'+action.reflected+'</b>Отражено</span><span><b>'+action.count+'</b>События</span><strong>'+run.cause+'</strong>'
+  return
+ }
  const meters=Math.floor(distance()),diff=meters-run.previous
  sub.textContent=diff>0?'НОВЫЙ РЕКОРД · +'+diff+' М':'РЕКОРД · '+data.record+' М'
  result.className='summary'
@@ -210,7 +228,7 @@ function offer(){
  let choices=benefits.map((_,i)=>i).filter(i=>i===0?hp<5:i===1?!shield:i===2?run.buffs[2]<3:i===3?run.buffs[3]<5:i===6?!run.buffs[6]&&!data.owned.includes(4):true)
  choice=[]
  if(choices.length<3)choices.push(7);while(choice.length<3)choice.push(choices.splice(Math.floor(Math.random()*choices.length),1)[0])
- state='choose';held=false;music.pause();powers.hidden=pause.hidden=true
+ state='choose';$('action-controls').hidden=true;held=false;music.pause();powers.hidden=pause.hidden=true
  panel.innerHTML='<h2>'+run.next+' м · Усиление</h2><p>Выбери одно до конца забега. После выбора будет секунда защиты.</p>'+choice.map(i=>'<button class="perk" onclick="take('+i+')">'+benefits[i]+'</button>').join('')
  panel.showModal()
 }
@@ -253,6 +271,7 @@ function roadTick(j){
  let m=Math.floor(distance())
  if(m>data.dayBest){data.dayBest=m;if(m>=goal()&&!data.paid){data.paid=true;data.cash+=35;persist()}}
  if(m>=run.next)offer()
+ if(!apocalypse){
  let at=Math.floor(m/1000)*1000
  if(at&&m<at+80&&run.arena!==at){
   arena=run.arena=at
@@ -260,6 +279,7 @@ function roadTick(j){
   note.textContent='♛ '+lords[world]+' · Перепрыгивай залпы'
  }
  if(arena&&m>=arena+80){arena=0;data.log.boss++;data.cash+=15;persist();tone(950);note.textContent='Босс побеждён · +15 ◉'}
+ }
  let atPortal=x-j*span
  if(special[j]==='warp'&&!flip&&atPortal>=span/2){
   flip=true;y=v=0;air=true;trail=[];tone(625);note.textContent='Телепорт · Прыгай вниз'
@@ -290,6 +310,267 @@ function weather(a,z,portalsOnly=false){
  let X=a+(p+span*(type==='warp'?.5:.25)-x)*z
  g.save();g.strokeStyle=type==='warp'?'#ff8bff':'#ffce2a';g.lineWidth=7;g.beginPath();g.ellipse(X,type==='warp'?390:660-235*z,28*z,type==='warp'?258:55*z,0,0,tau);g.stroke();g.restore()
  }
+}
+
+const actionModes = [
+ ['Погоня дракона','Главное — не получить удар.'],
+ ['Обвал','Прыгай через светящиеся трещины.'],
+ ['Гиперскорость','Смотри вдаль и лови ритм.'],
+ ['Извержение','Перепрыгивай лавовые выбросы.'],
+ ['Цунами','Перепрыгивай гребни волны.'],
+ ['Метеоры','Уйди с отмеченного участка.'],
+ ['Чёрная дыра','Прыжки ослабляют притяжение.'],
+ ['Орбитальный лазер','Прыгай над лучом, когда цель загорится.']
+]
+let apocalypse = false
+let action
+
+function resetAction(){
+ action = {
+  time:0, next:22+Math.random()*7, event:-1, ends:0, deck:[], count:0,
+  pulse:0, threat:null, boss:null, wave:0, slash:0, cooldown:0,
+  energy:0, chain:0, dragon:0, impact:0, rescue:true, reflected:0, ricochet:0,
+  wins:0, previous:data.apocalypseRecord||0
+ }
+}
+
+$('apocalypse').onclick=()=>{
+ apocalypse=true
+ select(21)
+ start()
+}
+$('blade').onclick=slashAction
+$('dragon').onclick=dragonAction
+
+const combatAudio={}
+function actionSound(cue){
+ if(muted||typeof Audio==='undefined')return
+ if(!combatAudio[cue])combatAudio[cue]=new Audio('action-'+cue+'.mp3')
+ const clip=combatAudio[cue]
+ clip.volume=.45
+ clip.currentTime=0
+ clip.play().catch(()=>{})
+}
+function slashAction(){
+ if(!apocalypse||state!=='run'||death||action.cooldown>0)return
+ action.cooldown=.36
+ action.slash=.22
+ actionSound('slash')
+}
+function dragonAction(){
+ if(!apocalypse||state!=='run'||death||action.energy<100)return
+ action.energy=0
+ action.dragon=2.4
+ action.threat=null
+ action.impact=.38
+ actionSound('blast')
+ if(action.boss)breakBoss(2)
+}
+function actionReward(airborne=false){
+ action.chain++
+ action.energy=Math.min(100,action.energy+(airborne?29:19)+Math.min(action.chain,5))
+ action.impact=.17
+}
+function breakBoss(amount){
+ const enemy=action.boss
+ if(!enemy)return
+ enemy.hp=Math.max(0,enemy.hp-amount)
+ action.impact=.3
+ actionSound('blast')
+ if(enemy.hp){
+  enemy.next=action.time+(enemy.hp===3?1.4:1.75)
+  return
+ }
+ action.boss=null
+ action.threat=null
+ action.wins++
+ data.log.boss++
+ data.cash+=20
+ action.next=action.time+22+Math.random()*7
+ action.ends=action.time+1.3
+ note.textContent='Броня разбита · +20 ◉'
+ for(let i=0;i<3;i++)burst(W*.78,270+i*40,'#ffb352')
+ persist()
+}
+function startEvent(){
+ if(!action.deck.length)action.deck=actionModes.map((_,i)=>i)
+ action.event=action.deck.splice(Math.floor(Math.random()*action.deck.length),1)[0]
+ action.ends=action.time+8
+ action.next=action.time+22+Math.random()*7
+ action.pulse=action.time+1
+ action.wave=0
+ if(++action.count%3===0){
+  action.event=-1
+  action.boss={hp:6,next:action.time+2,name:lords[world]}
+ }
+ actionSound('blast')
+}
+function launchThreat(kind){
+ const duration=kind==='missile'?1.45:1.65
+ action.threat={kind,age:0,duration}
+ actionSound('launch')
+}
+function tickAction(dt){
+ action.time+=dt
+ action.cooldown=Math.max(0,action.cooldown-dt)
+ action.slash=Math.max(0,action.slash-dt)
+ action.dragon=Math.max(0,action.dragon-dt)
+ action.impact=Math.max(0,action.impact-dt)
+ action.ricochet=Math.max(0,action.ricochet-dt)
+ if(action.time>=action.next&&!action.boss)startEvent()
+ if(action.boss&&!action.threat&&action.time>=action.boss.next){
+  const hp=action.boss.hp
+  launchThreat(hp<=2&&action.wave%2===0?'beam':'missile')
+  action.wave++
+ }
+ const active=action.time<action.ends
+ const event=active?action.event:-1
+ if(event===6){
+  if(fly)v+=Math.sign(268-y)*dt*230
+  else if(y>0)v-=dt*190
+ }
+ if(active&&!action.boss&&!action.threat&&action.time>=action.pulse&&event!==2&&event!==6){
+  const attacks=['missile','collapse','','lava','wave','meteor','','beam']
+  launchThreat(attacks[event])
+  action.pulse=action.time+2.6
+ }
+ const threat=action.threat
+ if(threat){
+  threat.age+=dt
+  const remaining=threat.duration-threat.age
+  if(threat.kind==='missile'&&remaining<.34&&action.slash>0){
+   action.threat=null
+   action.reflected++
+   action.ricochet=.44
+   actionReward(!fly&&y>20||fly)
+   actionSound('blast')
+   if(action.boss)breakBoss(1)
+  }else if(remaining<=0){
+   action.threat=null
+   const unsafe=fly?Math.abs(y-268)<62:threat.kind==='meteor'?y>55:y<48
+   if(unsafe)hit(threat.kind==='missile'?'Энергетический снаряд':actionModes[event]?.[0]||'Лазер босса')
+   if(action.boss)action.boss.next=action.time+(action.boss.hp>3?1.1:.7)
+  }
+ }
+ if(!action.slash&&!action.dragon)return
+ for(const item of obs){
+  const [p,n,ceiling,,gone,kind]=item
+  const d=p+21*n-x
+  if(d<-44||d>(action.dragon?480:108)||gone)continue
+  if(!action.dragon&&(ceiling!==flip||fly||!['drone','block','volley','rock'].includes(kind)))continue
+  item[4]=true
+  if(!action.dragon)actionReward(y>22)
+  burst(Math.min(W*.2,255)+d*Math.min(1,W/755),heroY(), '#ffe07a')
+ }
+}
+function actionWarning(){
+ if(!apocalypse)return ''
+ if(action.threat){
+  const ready=action.threat.duration-action.threat.age<.34
+  if(action.threat.kind==='missile')return ready?'ОТРАЗИ · УДАР':'Снаряд приближается'
+  if(fly)return 'Уйди от центра экрана'
+  return action.threat.kind==='meteor'?'Метеор · Оставайся внизу':'Опасность на трассе · Прыгай'
+ }
+ if(action.boss){
+  const phase=action.boss.hp>3?1:action.boss.hp>1?2:3
+  return '♛ '+action.boss.name+' · Фаза '+phase+' · Броня '+action.boss.hp+'/6'
+ }
+ if(!action.rescue&&focus>1&&immunity>0)return 'Последний шанс · Прыгай!'
+ if(action.event>=0&&action.time<action.ends)return actionModes[action.event].join(' · ')
+ return ''
+}
+function paintDragon(a,b,k,fire){
+ g.save();g.translate(a,b);g.scale(k,k)
+ const rim=fire?'#ffa23e':'#ff476a'
+ poly(rim,-235,25,-175,-9,-124,-27,-79,-13,-45,-52,0,-68,12,-32,80,-13,102,5,70,25,11,30,-21,56,-63,33,-124,22,-168,53)
+ poly('#24122e',-205,23,-134,-19,-83,-7,-45,-45,-5,-59,4,-28,75,-7,91,5,67,16,5,22,-24,46,-71,24,-124,14,-165,45)
+ poly(rim,-125,4,-106,-89,-28,-120,-50,-65,-29,-29,-71,-23)
+ poly('#3a2146',-117,-2,-101,-84,-37,-109,-56,-66,-42,-34,-78,-22)
+ for(let i=0;i<5;i++)disk(-150+i*23,15-Math.sin(i)*10,7,rim)
+ poly('#ffedb3',0,-24,42,-12,7,-4);disk(17,-13,4,'#161126')
+ if(fire)poly('#ffd35d',69,14,380,2,232,-24,298,-34,77,-1)
+ g.restore()
+}
+function drawAction(a,z){
+ const event=action.time<action.ends?action.event:-1
+ const b=heroY()
+ if(event===0)paintDragon(a-(40+Math.max(0,hp-1)*32)*z,b-26,1.3*z,false)
+ if(event===2&&!data.calm){
+  for(let i=0;i<16;i++){
+   const u=(W+(i*137-action.time*1650)%W)%W
+   rect(u,140+(i*97)%500,95+i*12,2+i%3,'#9bfcff88')
+  }
+ }
+ if(event===3||event===4){
+  const wave=event===4
+  const edge=660-(wave?102:53)*z
+  const points=[0,660,0,edge]
+  for(let i=0;i<=W+40;i+=20)points.push(i,edge+24*Math.sin(i/68-action.time*6))
+  poly(wave?'#178cdf88':'#ef413c88',...points,W,660)
+ }
+ if(event===6){
+  g.save();g.translate(W*.72,358);g.rotate(action.time)
+  for(let i=0;i<7;i++){
+   g.rotate(Math.PI*2/7)
+   poly('#9358ee',18,-12,100,-13,146,17,75,7)
+  }
+  disk(0,0,54,'#ae72ff');disk(0,0,44,'#130822');g.restore()
+ }
+ if(action.boss){
+  const enemy=action.boss
+  g.save();g.translate(W*.77,302+Math.sin(action.time*4)*14);g.scale(z,z)
+  poly('#732352',-135,13,-104,-60,-58,-87,-37,-122,-17,-77,28,-79,70,-117,74,-66,116,-17,84,52,30,87,-62,68)
+  disk(0,0,74,'#261630')
+  for(let i=0;i<enemy.hp;i++){
+   g.rotate(Math.PI/3)
+   poly('#bd4d65',-29,-51,-20,-78,21,-79,32,-55,19,-34,-18,-34)
+  }
+  disk(0,0,31,'#ee324a');disk(0,0,17,'#ffe182')
+  rect(-78,-143,156,10,ink);rect(-78,-143,26*enemy.hp,10,'#ff4a64')
+  g.restore()
+ }
+ const shot=action.threat
+ if(shot){
+  const ratio=Math.min(1,shot.age/shot.duration)
+  if(shot.kind==='missile'){
+   const u=a+(W-a+60)*(1-ratio)
+   const target=fly?393:(flip?125+28*z:660-28*z)
+   const q=target-60*Math.sin(ratio*Math.PI)
+   poly('#ff5155',u,q,u+100*z,q-16*z,u+122*z,q+5*z)
+   disk(u,q,15*z,'#ff384c');disk(u,q,7*z,'#fff8ae')
+  }else{
+   const low=shot.kind!=='meteor'
+   const q=fly?393:low?(flip?125+20*z:660-20*z):b+(flip?90:-90)*z
+   rect(a-40*z,q-9*z,Math.max(90*z,W*.52),18*z,ratio>.82?'#ff3e59':'#ffb85088')
+   rect(a-39*z,q-2*z,Math.max(90*z,W*.52),4*z,'#fff3b1')
+   if(shot.kind==='collapse'){
+    const edge=flip?125:660,dir=flip?-1:1
+    for(let i=0;i<5;i++){
+     const u=a+(i*36-30)*z
+     const drop=ratio>.8?(ratio-.8)*(64+i*16):0
+     rect(u,edge+dir*drop,29*z,10*dir*z,'#a75256')
+     poly('#ff704f',u,edge+4*dir,u+15*z,edge-6*dir,u+9*z,edge+17*dir,u+26*z,edge+28*dir,u+4*z,edge+17*dir)
+    }
+   }
+   if(shot.kind==='meteor'){
+    const u=a+(1-ratio)*W*.38, h=q-(1-ratio)*360
+    poly('#fa512f',u,h,u+104*z,h-137*z,u+23*z,h+9*z)
+    disk(u,h,24*z,'#ff9b37');disk(u,h,13*z,'#ffd965')
+   }
+  }
+ }
+ if(action.ricochet){
+  const progress=1-action.ricochet/.44
+  const u=a+(W*.78-a)*progress,h=b+(300-b)*progress
+  disk(u,h,13*z,'#ffb541');disk(u,h,7*z,'#fff7c5')
+ }
+ if(action.slash){
+  g.save();g.translate(a,b);g.scale(z,z);g.rotate(action.slash*5-1.1)
+  poly('#ffbd4a',-26,31,18,-39,64,-68,103,-58,121,-32,94,-43,58,-32,10,9)
+  poly('#fff7c5',-17,25,35,-36,77,-55,104,-45,72,-46,35,-18);g.restore()
+ }
+ if(action.dragon)paintDragon(a+140*z,b-50*z,1.65*z,true)
+ if(action.impact&&!data.calm)rect(0,0,W,H,'rgba(255,123,54,'+Math.min(.18,action.impact*.4)+')')
 }
 
 function distance(){return x/speed*10}
@@ -558,7 +839,7 @@ function addRoad(j){
    side*=-1
   }else{
    const n=Math.min(4,1+Math.floor(3.35*intensity+Math.random()*.95))
-   const kind=fight(p)?'volley':!type&&j>0&&beat===3?'block':trapAt(j,k)
+   const kind=!apocalypse&&fight(p)?'volley':!type&&j>0&&beat===3?'block':trapAt(j,k)
    placeTrap(p,n,m===1||type==='warp'&&beat>8,kind)
   }
  }
@@ -585,13 +866,14 @@ function pace(progress=x/end){
  return (.88+.013*L+.12*Math.min(1,progress))*(hard?1.12:1)
 }
 function select(i){
+ if(i!==21)apocalypse=false
  if(state==="menu"){fly=flip=false;y=v=0}
  L=(i+22)%22;let l=L===20?8:L===21?7:L
  if(L>=20)hard=false;configure()
  world=L===21?lap%4:Math.floor(l/5);setTrack();boss=L<20&&L%5===4;shots=[]
  if(L===21){training=false;practice.classList.remove('on')}
  practice.hidden=L===21||state!=='menu'
- if(state==='menu')sub.textContent=L===21?'БЕСКОНЕЧНЫЙ БЕГ':L===20?'СВОЯ ТРАССА':boss?'♛ '+lords[world]:worlds[world]
+ if(state==='menu')sub.textContent=apocalypse?'АПОКАЛИПСИС':L===21?'БЕСКОНЕЧНЫЙ БЕГ':L===20?'СВОЯ ТРАССА':boss?'♛ '+lords[world]:worlds[world]
  speed=310+l*10;span=speed*8;obs=[];coins=[];gates=[];gap=148-l*3
  neon=['#ff5151','#00f8df','#ffa525','#ff56d7','#95ff59'][L%5]
  modes=L===20?data.map.map(r=>r[0]):[0,1,2,...Array.from({length:1+Math.floor(l/6)},(_,j)=>(l+j*2)%3)]
@@ -762,6 +1044,20 @@ function scenery(a,z){
  }
 }
 function render(){
+ g.save()
+ const active=apocalypse&&state==='run'
+ if(active&&!data.calm){
+  const hyper=action.event===2&&action.time<action.ends
+  const factor=hyper?.9:1+action.impact*.07
+  g.translate(W/2+Math.sin(t*90)*action.impact*18,H/2)
+  g.rotate(action.impact*.025*Math.sin(t*24))
+  g.scale(factor,factor);g.translate(-W/2,-H/2)
+ }
+ drawWorld()
+ if(active)drawAction(Math.min(W*.2,255),Math.min(1,W/755))
+ g.restore()
+}
+function drawWorld(){
 g.drawImage(scene,0,0,W,H)
 let z=Math.min(1,W/755),a=Math.min(W*.2,255),floor=660,roof=125
 if(state==='run'){
@@ -816,16 +1112,27 @@ if(fly){held=false;buffer=0}air=true;zone=j;flip=modes[j]===1;fly=modes[j]===2;y
  if(type)note.textContent=({wall:'Бег по стене · Касание — оттолкнуться',warp:'Портал перенесёт на потолок',gold:'Двойной прыжок в золотое кольцо',mini:'Мини-портал · Уменьшение',boss:'♛ Зона босса'})[type]
 }
 let immunity=0
-function hit(cause='Шипы'){if(immunity>0||rage>0||death>0)return;run.cause=cause;combo=0;damage++;if(shield){shield=false;immunity=.7;tone(185);return}burst(Math.min(W*.2,255),heroY(),red);navigator.vibrate?.(35);if(--hp>0){immunity=.85+data.up[0]*.1;tone(115);return}data.log.loss++;persist();saveRace();death=.48;tone(75,.28);held=false}
+function hit(cause='Шипы'){if(immunity>0||rage>0||death>0||apocalypse&&action.dragon>0)return;
+ if(apocalypse){
+  action.chain=0;action.impact=.22;actionSound('blast')
+  if(action.rescue&&hp===1&&!shield){
+   action.rescue=false;focus=1.65;immunity=1.75
+   note.textContent='Последний шанс!'
+   if(!fly){v=710;y=Math.max(y,8)}
+   return
+  }
+ }run.cause=cause;combo=0;damage++;if(shield){shield=false;immunity=.7;tone(185);return}burst(Math.min(W*.2,255),heroY(),red);navigator.vibrate?.(35);if(--hp>0){immunity=.85+data.up[0]*.1;tone(115);return}data.log.loss++;persist();saveRace();death=.48;tone(75,.28);held=false}
 function sync(){if(music.readyState)music.currentTime=(x/speed)%16}
-function reset(){initRun();if(L!==21)for(const item of obs)item[4]=false;daily();beginRace();if(L===21){persist();freshRoad()}trail=[];rail=0;bonus=false;boost=focus=cd=wait=0;music.playbackRate=1;x=save;buffer=death=immunity=0;shield=!hard&&data.owned.includes(5);enter(Math.floor(x/span));sync();brand.textContent='ПОПЫТКА '+attempt+(training?' ⚑':'')}
+function reset(){resetAction();initRun();if(L!==21)for(const item of obs)item[4]=false;daily();beginRace();if(L===21){persist();freshRoad()}trail=[];rail=0;bonus=false;boost=focus=cd=wait=0;music.playbackRate=1;x=save;buffer=death=immunity=0;shield=!hard&&data.owned.includes(5);enter(Math.floor(x/span));sync();brand.textContent='ПОПЫТКА '+attempt+(training?' ⚑':'')}
 function show(s){
  result.className='';$('notice').textContent=''
  hud.style.whiteSpace=L===21?"nowrap":"";bar.style.width=L===21?"45%":"";
+ $('apocalypse').hidden=s!=='menu'
+ $('action-controls').hidden=s!=='run'||!apocalypse
  if(s==='menu'&&state==='paused'){saveRace();persist()}
  loadout.hidden=s!=='menu';result.textContent=s==='win'&&grade?stars(grade)+' · Серия '+peak+(hard?' · ☠ Затмение ✓':''):''
  powers.hidden=s!=='run';state=s;held=false;tools.hidden=s!=='menu';note.hidden=s!=='run';if(s==='run'){music.volume=.5;sync();music.play().catch(()=>{})}else music.pause();menu.hidden=s==='run';foot.hidden=s==='run';hud.hidden=s!=='run';pause.hidden=s!=='run';levels.hidden=practice.hidden=s!=='menu';hint.style.display=s==='menu'?'':'block'
-if(s==='menu'){lap=0;save=0;select(L);reset();brand.textContent='◈　ПУТЬ ТЕНИ';titleText.textContent='КОТАНА';play.textContent='▶　ИГРАТЬ';hint.textContent='Пробел или касание — прыжок'}
+if(s==='menu'){apocalypse=false;lap=0;save=0;select(L);reset();brand.textContent='◈　ПУТЬ ТЕНИ';titleText.textContent='КОТАНА';play.textContent='▶　ИГРАТЬ';hint.textContent='Пробел или касание — прыжок'}
 else if(s!=='run'){titleText.textContent=s==='paused'?'ПАУЗА':'ФИНИШ';sub.textContent=level.textContent;play.textContent=s==='paused'?'▶　ДАЛЬШЕ':L<19&&!training?'▶　УРОВЕНЬ '+(L+2):'▶　ЕЩЁ РАЗ';hint.textContent='←　В МЕНЮ'}}
 function start(){if(state==="win"&&L<19&&!training)select(L+1);if(ctx?.state==='suspended')ctx.resume();if(state!=='paused'){for(let o of coins)o.got=false;attempt=1;save=0;reset()}tone(330);show('run')}
 function toggle(){if(state==='run')show('paused');else if(state==='paused')start()}
@@ -847,7 +1154,9 @@ let percent=Math.min(100,Math.floor(x/end*100));bar.value=percent;pct.textConten
 if(L===21){
  let metres=Math.floor(distance());bar.value=(distance()%80)*1.25
  pct.textContent=metres+' м'
- if(metres>data.record){data.record=metres;if(metres%10===0)persist()}
+ if(apocalypse){
+  if(metres>(data.apocalypseRecord||0)){data.apocalypseRecord=metres;if(metres%10===0)persist()}
+ }else if(metres>data.record){data.record=metres;if(metres%10===0)persist()}
  if(old!==j)extendRoad(j)
 }
 if(L!==21&&!training&&percent>(score[L]||0)){score[L]=percent;try{localStorage.kotana=JSON.stringify(score)}catch{}}
@@ -857,6 +1166,7 @@ if(hard&&!data.elite.includes(L))data.elite.push(L)
 if(!data.wins.includes(L))data.wins.push(L);if(boss&&!data.kills.includes(L)){data.kills.push(L);data.stars++}persist()}tone(880,.45);show('win');return}
 if(old!==j){if(eventName&&run.clean===damage){data.cash+=5;tone(900);persist()}enter(j);if(training)save=j*span;tone(660,.25)}
 if(L===21)roadTick(j)
+if(apocalypse&&state==='run')tickAction(dt/actionRate())
 for(let o of coins)if(!o.got&&(!o.secret||bonus||y>205)&&Math.abs(o.p-x)<35&&Math.abs(zoneY(o)-heroY())<(o.secret?60:data.owned.includes(4)||run.buffs[6]?195:55)){o.got=true;if(o.secret&&!bonus){bonus=true;rail=2.1*speed;note.textContent='✦ Тайная тропа';tone(1100)}if(!training&&L!==20){daily();if(o.star)data.stars++;else{data.cash+=1+run.buffs[4];data.today++
 if(L===21&&++run.coins%100===0&&hp<3){hp++;tone(1350);note.textContent='100 монет · +1 жизнь'}}persist()}tone(940,.07)}
 if(fly){
@@ -879,15 +1189,27 @@ for(const item of obs){
  if(trapContact(item)){hit(trapInfo[kind][0]);return}
 }
 }
+function actionRate(){
+ if(boost)return 2
+ if(focus)return .52
+ return pace()*(apocalypse&&action.event===2&&action.time<action.ends?1.31:1)
+}
 function frame(now){let dt=Math.min(.05,(now-last)/1000);last=now;if(state!=='paused')t+=dt;if(state==='run'){
  trail.push(heroY());if(trail.length>14)trail.shift()
  for(let p of sparks){p.life-=dt;p.a+=p.u*dt;p.b+=p.v*dt;p.v+=dt*850}sparks=sparks.filter(p=>p.life>0)
  for(let key of [dash,slow])key.style.opacity=(key===dash?cd:wait)?'.65':'1'
  dash.textContent=cd?'» '+Math.ceil(cd):'» Рывок';slow.textContent=wait?'◷ '+Math.ceil(wait):'◷ Время'
- let message=warning()
+ if(apocalypse){
+  const ready=action.energy>=100
+  $('blade').disabled=action.cooldown>0
+  $('dragon').disabled=!ready
+  $('dragon').className=ready?'ready':''
+  $('dragon').textContent=ready?'🐉 Дракон':'🐉 '+action.energy+'%'
+ }
+ let message=actionWarning()||warning()
  if($('notice').textContent!==message)$('notice').textContent=message
  let base=pace()
- let rate=boost?2:focus?.52:base
+ let rate=actionRate()
  let status=(hard?'☠ ':'')+'♥'.repeat(Math.max(0,hp))+(training?' ⚑':'')+(L===21?' ∞'+(zone+1):' №'+attempt)+' ×'+base.toFixed(2)
  if(brand.textContent!==status)brand.textContent=status
  if(Math.abs(music.playbackRate-rate)>.01)music.playbackRate=rate
@@ -899,7 +1221,7 @@ play.onclick=start;pause.onclick=toggle;hint.onclick=()=>{if(state!=='menu')show
 practice.onclick=()=>{hard=false;configure();training=!training;practice.classList.toggle('on',training)}
 sound.onclick=()=>{muted=!muted;music.muted=muted;waves.setAttribute('d',muted?'M16 8L23 16M23 8L16 16':'M16 8Q20 12 16 16M19 5Q26 12 19 19');tone(350)}
 let finger;c.onpointerdown=e=>{finger=e.pointerId;jump()};onpointerup=onpointercancel=e=>{if(finger===e.pointerId)held=false}
-onkeydown=e=>{if(panel.open)return;if(e.code==='KeyD')ability(true);if(e.code==='KeyS')ability(false);if(['Space','ArrowUp','KeyW'].includes(e.code)){e.preventDefault();if(!e.repeat)state==='run'?jump():start()}else if(e.code==='Escape'||e.code==='KeyP')toggle();else if(state==='menu'&&e.key.startsWith('Arrow'))select(L+(e.key==='ArrowLeft'?-1:1));else if(e.code==='KeyR'&&state==='run'){saveRace();attempt++;reset()}}
+onkeydown=e=>{if(panel.open)return;if(!e.repeat&&e.code==='KeyJ')slashAction();if(!e.repeat&&e.code==='KeyK')dragonAction();if(e.code==='KeyD')ability(true);if(e.code==='KeyS')ability(false);if(['Space','ArrowUp','KeyW'].includes(e.code)){e.preventDefault();if(!e.repeat)state==='run'?jump():start()}else if(e.code==='Escape'||e.code==='KeyP')toggle();else if(state==='menu'&&e.key.startsWith('Arrow'))select(L+(e.key==='ArrowLeft'?-1:1));else if(e.code==='KeyR'&&state==='run'){saveRace();attempt++;reset()}}
 window.addEventListener('pagehide',()=>{if(state==='run')toggle();persist()})
 window.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='run')toggle()})
 onkeyup=e=>{if(['Space','ArrowUp','KeyW'].includes(e.code))held=false};onblur=()=>{if(state==='run')toggle()};onresize=backdrop;show('menu');requestAnimationFrame(frame)

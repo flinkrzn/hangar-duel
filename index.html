@@ -50,6 +50,27 @@ dialog .perk{display:block;width:94%;margin:12px auto;padding:15px;background:#a
 #action-controls #dragon.ready{background:#a93927}
 #notice{max-width:94vw;white-space:normal;text-align:center}
 @media(max-height:500px){#apocalypse{margin-top:5px;padding:5px 12px}#action-controls{bottom:9%}#action-controls button{min-height:38px}}
+
+dialog:has(.reward-grid){width:min(920px,95vw);max-height:91dvh;background:#17192a;color:#fff4db;border:1px solid #62536e;padding:clamp(12px,3vw,26px)}
+dialog h2{margin-bottom:14px}
+.road-heading{display:flex;justify-content:space-between;align-items:center;text-align:left;background:#272942;border-radius:12px;padding:12px 14px;gap:8px;font-size:14px}
+.road-heading b{color:#ffcf87}
+.reward-actions{display:flex;justify-content:flex-start;flex-wrap:wrap;gap:5px;margin:12px 0}
+.reward-actions button,.reward-daily button,.reward-card button{background:#36344a;color:#fff3dc;margin:0}
+.reward-actions button:first-child{background:#a63132;color:white}
+.reward-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;text-align:left}
+.reward-card{display:grid;grid-template-columns:68px 1fr;min-width:0;border:1px solid #504761;border-radius:13px;overflow:hidden;background:linear-gradient(125deg,#2c2740,#202136);padding:11px;gap:12px;text-align:left}
+.reward-card.earned{border-color:var(--reward)}
+.reward-art{background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--reward) 43%,#20182c),#211b31 70%);display:grid;place-items:center;min-height:110px;border-radius:8px;align-self:stretch}
+.reward-art span{display:grid;place-items:center;width:44px;height:53px;border:2px solid currentColor;border-radius:14px 5px;color:var(--reward);font-size:30px;text-shadow:0 0 15px var(--reward)}
+.reward-copy{min-width:0;font:500 13px/1.35 Arial;color:#e5dced}
+.reward-copy h3{margin:2px 0 5px;font:bold 17px/1.1 Arial;color:#fff6e3}
+.reward-copy small{letter-spacing:.11em;text-transform:uppercase;font:bold 9px Arial;color:var(--reward)}
+.reward-copy p{margin:7px 0 3px;color:#ffdbab;font-size:11px}
+.reward-copy progress{width:69%;height:8px;vertical-align:middle;accent-color:var(--reward)}
+.reward-count{font-size:10px;margin-left:4px;white-space:nowrap}
+.reward-card button{font-size:11px;margin-top:8px;padding:5px 9px}
+.reward-daily{margin:12px auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;text-align:left}
 </style><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><audio id="music" src="song.mp3" preload="auto" loop></audio><dialog id="panel"></dialog>
 <canvas id=c></canvas><main><header><span id=brand>◈　ПУТЬ ТЕНИ</span><div><span id=wallet></span><button id=full aria-label="На весь экран">⛶</button> <button hidden id=pause aria-label="Пауза">Ⅱ</button> <button id=sound aria-label="Звук"><svg viewBox="0 0 24 24"><path d="M2 9H7L13 4V20L7 15H2Z"/><path id=waves d="M16 8Q20 12 16 16M19 5Q26 12 19 19" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div></header>
 <div id=hud hidden><progress id=bar max=100></progress> <span id=pct></span></div>
@@ -61,7 +82,10 @@ let W,H,S,L=0,state='menu',x=0,y=0,v=0,flip=false,attempt=1,training=false,save=
 try{score=JSON.parse(localStorage.kotana||'[0,0,0]')}catch{}
 function tone(f,d=.1){if(muted||!window.AudioContext)return;ctx??=new AudioContext();let a=ctx.createOscillator(),b=ctx.createGain();a.frequency.value=f;a.frequency.exponentialRampToValueAtTime(f*1.6,ctx.currentTime+d);b.gain.value=.055;b.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+d);a.connect(b).connect(ctx.destination);a.start();a.stop(ctx.currentTime+d)}
 
-let data={leftHand:false,calm:window.matchMedia?.("(prefers-reduced-motion: reduce)").matches||false,tips:true,up:[0,0,0,0],tail:0,log:{runs:0,wins:0,loss:0,m:0,combo:0,boss:0,blocks:0},dayBest:0,paid:false,pet:0,ghost:true,ratings:{},elite:[],record:0,stars:0,kills:[],wins:[],cash:0,skin:0,owned:[0],map:[[0,1,1,2,1,0],[1,1,2,1,2,1],[2,1,2,3,2,1]]}
+const defaultData={milestones:[],evolution:null,campaignLevel:0,traps:[],day:'',today:0,claimed:false,rare:false,apocalypseRecord:0,leftHand:false,calm:window.matchMedia?.("(prefers-reduced-motion: reduce)").matches||false,tips:true,up:[0,0,0,0],tail:0,log:{runs:0,wins:0,loss:0,m:0,combo:0,boss:0,blocks:0},dayBest:0,paid:false,pet:0,ghost:true,ratings:{},elite:[],record:0,stars:0,kills:[],wins:[],cash:0,skin:0,owned:[0],map:[[0,1,1,2,1,0],[1,1,2,1,2,1],[2,1,2,3,2,1]]}
+let data=Object.assign({},defaultData,{
+ milestones:[],log:{...defaultData.log},ratings:{},wins:[],elite:[],kills:[],owned:[0],up:[0,0,0,0]
+})
 try{Object.assign(data,JSON.parse(localStorage.shadow2||'{}'))}catch{}
 const names='Рассвет Буря Затмение Сакура Туман Лотос Вулкан Тайфун Клинок Полёт Луна Север Дракон Бамбук Шторм Искра Оникс Комета Фантом Легенда'.split(' ')
 const skins=['Котана','Лис','Заяц','Призрак'],colours=['#191c20','#ba431a','#7851c5','#127e8b',null,null,'#983bb5','#291537']
@@ -84,11 +108,163 @@ function chest(){
  persist();popup('Сундук открыт',result+'<p>Облик можно выбрать в магазине.</p>')
 }
 function rare(){data.skin=6;persist();storefront()}
+const rewards=[
+ {id:'first', title:'Первый шаг', kind:'Монеты', detail:'15 монет', hint:'Пройди 1 уровень', goal:1, metric:'wins', coin:15, mark:'Ⅰ', color:'#ffb36b'},
+ {id:'silk', title:'Алый шарф', kind:'Эволюция', detail:'Новый шарф и металлическая маска', hint:'Пройди 3 разных уровня', goal:3, metric:'wins', outfit:1, mark:'Ⅱ', color:'#ff756a'},
+ {id:'spark', title:'Искра', kind:'Улучшение', detail:'Удары дают на 2 пункта заряда больше', hint:'Пройди 5 разных уровней', goal:5, metric:'wins', mark:'✦', color:'#ffd776'},
+ {id:'dash', title:'Лёгкий шаг', kind:'Улучшение', detail:'Рывок восстанавливается на 0,25 с быстрее', hint:'Пройди 7 разных уровней', goal:7, metric:'wins', mark:'»', color:'#6ae7ce'},
+ {id:'plate', title:'Лунная броня', kind:'Эволюция', detail:'Наплечники и серебряный плащ', hint:'Пройди 10 разных уровней', goal:10, metric:'wins', outfit:2, mark:'Ⅲ', color:'#9dc9ff'},
+ {id:'focus', title:'Тишина в бою', kind:'Улучшение', detail:'Замедление длится на 0,2 с дольше', hint:'Пройди 12 разных уровней', goal:12, metric:'wins', mark:'◷', color:'#82e6e3'},
+ {id:'guard', title:'Стойкость', kind:'Улучшение', detail:'После потери сердца защита длится на 0,15 с дольше', hint:'Пройди 15 разных уровней', goal:15, metric:'wins', mark:'◇', color:'#af9cff'},
+ {id:'flame', title:'Огненная печать', kind:'Улучшение', detail:'Огненный дракон остаётся на 0,25 с дольше', hint:'Пройди 17 разных уровней', goal:17, metric:'wins', mark:'✹', color:'#ffac77'},
+ {id:'master', title:'Страж четырёх миров', kind:'Эволюция', detail:'Золотые доспехи и плащ', hint:'Пройди все 20 уровней', goal:20, metric:'wins', outfit:3, mark:'Ⅳ', color:'#ffca66'},
+ {id:'stars', title:'Созвездие', kind:'Коллекция', detail:'80 монет и фиолетовая аура', hint:'Собери 45 звёзд на карте', goal:45, metric:'stars', coin:80, aura:true, mark:'★', color:'#c293ff'},
+ {id:'road', title:'Дальняя дорога', kind:'Коллекция', detail:'60 монет', hint:'Пробеги 1500 м в обычном забеге', goal:1500, metric:'distance', coin:60, mark:'∞', color:'#63dcda'},
+ {id:'doom', title:'Переживший бурю', kind:'Коллекция', detail:'90 монет', hint:'Пробеги 3000 м в «Апокалипсисе»', goal:3000, metric:'doom', coin:90, mark:'ϟ', color:'#ff876d'},
+ {id:'legend', title:'Чёрное золото', kind:'Эволюция', detail:'Драконья корона и тёмные доспехи', hint:'Пройди 10 разных уровней на хардкоре', goal:10, metric:'elite', outfit:4, mark:'Ⅴ', color:'#ffe298'}
+]
+function progressValue(metric){
+ if(metric==='wins'||metric==='elite')return new Set(data[metric]).size
+ if(metric==='stars')return Object.values(data.ratings).reduce((sum,n)=>sum+(n||0),0)
+ return metric==='distance'?data.record:data.apocalypseRecord||0
+}
+function unlocked(id){return data.milestones.includes(id)}
+function unlockRewards(){
+ const earned=[]
+ for(const reward of rewards){
+  if(unlocked(reward.id)||progressValue(reward.metric)<reward.goal)continue
+  data.milestones.push(reward.id)
+  data.cash+=reward.coin||0
+  if(reward.outfit&&data.evolution!==0)data.evolution=Math.max(data.evolution||0,reward.outfit)
+  earned.push(reward)
+ }
+ return earned
+}
+function earnedEvolution(){
+ return rewards.reduce((n,r)=>unlocked(r.id)?Math.max(n,r.outfit||0):n,0)
+}
+function evolved(stage){
+ const tones=['','#ff6755','#b4d8ff','#ffc664','#fee59e']
+ const color=tones[stage]
+ if(!color)return
+ poly('#111323',-18,3,-32,-3,-35,7,-24,18,-15,14,15,14,25,18,34,7,30,-3,18,3)
+ poly(color,-32,1,-21,-5,-16,3,-22,13,-29,12)
+ poly(color,32,1,21,-5,16,3,22,13,29,12)
+ if(stage>=2){
+  poly(color,-19,1,0,9,19,1,18,14,0,23,-18,14)
+  poly(stage===4?'#261328':'#3e425f',-13,5,0,11,13,5,11,11,0,18,-11,11)
+ }
+ if(stage>=3){
+  poly(color,-24,-14,-30,-44,-12,-29,0,-49,12,-29,30,-44,23,-14,0,-23)
+  disk(0,-29,4,'#fff4d4')
+ }
+ if(stage===4){
+  poly('#2c1b33',-24,-19,-41,-55,-22,-48,-12,-30,-20,-25)
+  poly('#2c1b33',24,-19,41,-55,22,-48,12,-30,20,-25)
+ }
+}
+function equipEvolution(n){
+ if(!n||rewards.some(r=>r.outfit===n&&unlocked(r.id)))data.evolution=n
+ persist()
+ awards()
+}
+function rewardCard(reward){
+ const {id,title,kind,detail,hint,goal,metric,mark,color,outfit}=reward
+ const done=unlocked(id),progress=Math.min(progressValue(metric),goal)
+ const wearing=(data.evolution??earnedEvolution())===outfit
+ const button=done&&outfit?'<button onclick="equipEvolution('+outfit+')" '+(wearing?'disabled':'')+'>'+(wearing?'Надето':'Надеть')+'</button>':''
+ return '<article class="reward-card '+(done?'earned':'')+'" style="--reward:'+color+'"><div class="reward-art" aria-hidden="true"><span>'+mark+'</span></div><div class="reward-copy"><small>'+kind+'</small><h3>'+title+'</h3><div>'+detail+'</div><p>'+(done?'✓ Получено':hint)+'</p><progress value="'+progress+'" max="'+goal+'"></progress><span class="reward-count">'+progress+' / '+goal+'</span>'+button+'</div></article>'
+}
+function nextCampaign(){
+ const level=data.wins.length===20?data.campaignLevel:names.findIndex((_,i)=>!data.wins.includes(i))
+ return Number.isInteger(level)&&level>=0&&level<20?level:0
+}
+function resumeCampaign(){
+ training=false;practice.classList.remove('on')
+ select(nextCampaign())
+ closePanel()
+ start()
+}
 function awards(){
  daily()
- let n=data.wins.length,rank=['Ученик','Бегун','Самурай','Мастер','Легенда'][Math.floor(n/5)]
- popup(rank+' · '+n+'/20','<p>Сегодня · Собери 15 монет　'+Math.min(15,data.today)+'/15</p><button onclick="claim()" '+(data.claimed||data.today<15?'disabled':'')+'>'+(data.claimed?'Получено':'Забрать ◉ 20')+'</button><p>Двойной прыжок над первыми шипами ведёт к тайному пути. Каждая звезда приближает к редкому облику.</p><button onclick="chest()" '+(data.stars<3?'disabled':'')+'>Сундук　★ '+data.stars+'/3</button><p>'+(n?'✓':'○')+' Первый финиш　'+(data.kills.length?'✓':'○')+' Победа над боссом<br>'+(data.record>=500?'✓':'○')+' 500 м без остановки　'+(n===20?'✓':'○')+' Все миры</p><p>∞ Рекорд　'+data.record+' м</p><button onclick="stats()">Статистика и прокачка</button>')
+ unlockRewards()
+ persist()
+ const count=data.milestones.length
+ const d='<div class="road-heading"><b>'+data.wins.length+' / 20 уровней</b><span>'+count+' / '+rewards.length+' наград</span></div>'
+ const actions='<div class="reward-actions"><button onclick="resumeCampaign()">Продолжить кампанию</button><button onclick="saveMenu()">Сохранения</button><button onclick="stats()">Профиль</button></div>'
+ const dailyCard='<div class="reward-daily"><b>Сегодня · '+Math.min(15,data.today)+' / 15 монет</b><div><button onclick="claim()" '+(data.claimed||data.today<15?'disabled':'')+'>'+(data.claimed?'Получено':'Забрать 20 ◉')+'</button><button onclick="chest()" '+(data.stars<3?'disabled':'')+'>Сундук · '+data.stars+' ★</button></div></div>'
+ popup('Путь героя',d+actions+'<div class="reward-grid">'+rewards.map(rewardCard).join('')+'</div>'+dailyCard+'<button onclick="equipEvolution(0)">Базовый облик</button>')
 }
+function saveMenu(message=''){
+ popup('Сохранения','<p>Игра сохраняет уровни, покупки, награды, настройки и рекорды в этом браузере. Для другого устройства или запасной ссылки скачай копию.</p><button onclick="exportJourney()">Скачать копию</button><button onclick="document.getElementById(&quot;journey-file&quot;).click()">Загрузить копию</button><input id="journey-file" type="file" accept=".json,application/json" hidden onchange="readJourney(this)"><p role="status">'+message+'</p><button onclick="awards()">К наградам</button>')
+}
+function exportJourney(){
+ persist()
+ const ghosts={}
+ for(let i=0;i<20;i++)for(const mode of ['N','H']){
+  const name='kotanaRace'+i+mode
+  try{const item=JSON.parse(localStorage[name]||'null');if(item)ghosts[name]=item}catch{}
+ }
+ const blob=new Blob([JSON.stringify({format:'kotana',version:1,data,score,ghosts})],{type:'application/json'})
+ const url=URL.createObjectURL(blob)
+ const link=document.createElement('a')
+ link.href=url;link.download='kotana-progress.json';link.click()
+ setTimeout(()=>URL.revokeObjectURL(url),2000)
+}
+function restoreJourney(payload){
+ if(payload?.format!=='kotana'||payload.version!==1||!payload.data||!Array.isArray(payload.score))throw Error('format')
+ const src=payload.data
+ const int=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max
+ const list=(a,max)=>Array.isArray(a)&&a.every(n=>int(n,max))
+ const validMap=Array.isArray(src.map)&&src.map.length===3&&src.map.every(row=>row.length===6&&int(row[0],2)&&list(row.slice(1),4))
+ if(!list(src.wins,19)||!list(src.elite,19)||!list(src.kills,19)||!list(src.owned,31)||!int(src.skin,31)||!validMap||
+    !list(src.up,5)||src.up.length!==4||!int(src.pet,2)||!int(src.tail,5)||!src.log||!src.ratings||
+    !['cash','record','stars'].every(k=>int(src[k],1e9)))throw Error('data')
+ const restored={}
+ for(const key of Object.keys(defaultData)){
+  const value=src[key],fallback=defaultData[key]
+  restored[key]=typeof value===typeof fallback?value:structuredClone(fallback)
+ }
+ restored.wins=[...new Set(src.wins)]
+ restored.elite=[...new Set(src.elite)]
+ restored.ratings=Object.fromEntries(Object.entries(src.ratings).filter(([k,n])=>/^([0-9]|1[0-9])$/.test(k)&&int(n,3)))
+ restored.milestones=Array.isArray(src.milestones)?rewards.filter(r=>src.milestones.includes(r.id)).map(r=>r.id):[]
+ restored.evolution=int(src.evolution,4)?src.evolution:null
+ restored.campaignLevel=int(src.campaignLevel,19)?src.campaignLevel:0
+ restored.traps=Array.isArray(src.traps)?src.map.map((row,j)=>row.slice(1).map((_,k)=>editable.includes(src.traps[j]?.[k])?src.traps[j][k]:null)):[]
+ for(const key of ['dayBest','today','apocalypseRecord'])restored[key]=int(src[key],1e9)?src[key]:0
+ restored.log=Object.fromEntries(Object.keys(defaultData.log).map(k=>[k,Number.isFinite(src.log[k])&&src.log[k]>=0?src.log[k]:0]))
+ const ghosts={}
+ for(const [name,item] of Object.entries(payload.ghosts||{})){
+  if(/^kotanaRace([0-9]|1[0-9])[NH]$/.test(name)&&Number.isFinite(item?.distance)&&Number.isFinite(item?.time)&&
+     Array.isArray(item.points)&&item.points.length<=20000&&item.points.every(p=>Array.isArray(p)&&p.length===3&&p.every(Number.isFinite)))ghosts[name]=item
+ }
+ score=Array.from({length:22},(_,i)=>int(payload.score[i],100)?payload.score[i]:0)
+ data=restored
+ try{
+  for(let i=0;i<20;i++)for(const mode of ['N','H']){
+   const name='kotanaRace'+i+mode
+   if(ghosts[name])localStorage[name]=JSON.stringify(ghosts[name])
+   else delete localStorage[name]
+  }
+ }catch{}
+ applyControls()
+ unlockRewards()
+ select(nextCampaign())
+ persist()
+}
+async function readJourney(input){
+ const file=input.files?.[0]
+ if(!file)return
+ try{
+  if(file.size>5e6)throw Error('size')
+  const payload=JSON.parse(await file.text())
+  if(!confirm('Заменить текущий прогресс данными из этой копии?'))return
+  restoreJourney(payload)
+  saveMenu('Прогресс восстановлен.')
+ }catch{saveMenu('Не удалось прочитать копию. Выбери файл сохранения «Котаны».')}
+}
+
 $('prizes').onclick=awards
 function choose(i){select(i);closePanel()}
 $('atlas').onclick=()=>popup('Путь тени',worlds.map((w,j)=>'<p>'+w+' · '+lords[j]+'</p><div class="route">'+Array.from({length:5},(_,k)=>{
@@ -98,8 +274,8 @@ $('atlas').onclick=()=>popup('Путь тени',worlds.map((w,j)=>'<p>'+w+' · 
 $('infinite').onclick=()=>{training=false;practice.classList.remove('on');select(21);start()}
 function ability(d){
  if(state!=='run'||death)return
- if(d&&!cd){boost=.23;immunity=.48;cd=Math.max(1.1,(data.pet===0?3-data.up[1]*.2:4)-run.buffs[2]*.4);tone(190)}
- if(!d&&!wait){focus=data.pet===1?2.4+data.up[2]*.2:1.6;wait=7;tone(320)}
+ if(d&&!cd){boost=.23;immunity=.48;cd=Math.max(1.1,(data.pet===0?3-data.up[1]*.2:4)-run.buffs[2]*.4-(unlocked('dash')?.25:0));tone(190)}
+ if(!d&&!wait){focus=(data.pet===1?2.4+data.up[2]*.2:1.6)+(unlocked('focus')?.2:0);wait=7;tone(320)}
 }
 dash.onpointerdown=()=>ability(true);slow.onpointerdown=()=>ability(false)
 function burst(a,b,color){
@@ -360,7 +536,7 @@ function slashAction(){
 function dragonAction(){
  if(state!=='run'||death||action.energy<100)return
  action.energy=0
- action.dragon=2.4
+ action.dragon=2.4+(unlocked('flame')?.25:0)
  action.threat=null
  action.impact=.38
  actionSound('blast')
@@ -368,7 +544,7 @@ function dragonAction(){
 }
 function actionReward(airborne=false){
  action.chain++
- action.energy=Math.min(100,action.energy+(airborne?29:19)+Math.min(action.chain,5))
+ action.energy=Math.min(100,action.energy+(unlocked('spark')?2:0)+(airborne?29:19)+Math.min(action.chain,5))
  action.impact=.17
 }
 function breakBoss(amount){
@@ -1058,7 +1234,13 @@ if(data.skin===3){disk(0,-16,23,colours[3]);disk(0,-37,6,neon)}
 poly(data.skin?neon:red,-9,-5,-45,-16+q,-90,-8-q,-60,-5-q,-73,1-q,-40,-6+q,-10,5)
 poly(colours[data.skin],-21,14,-23,-29,-8,-19,10,-19,23,-29,22,12,16,19,-14,19)
 rect(-16,-11,36,13,'#fcaf47');rect(-10,-10,5,8,ink);rect(12,-10,5,8,ink);rect(-23,3,46,7,red)
-rect(-16,15,12,8+q*.5,ink);rect(7,15,12,8-q*.5,ink);g.restore()}
+rect(-16,15,12,8+q*.5,ink);rect(7,15,12,8-q*.5,ink)
+const stage=data.evolution??earnedEvolution()
+evolved(stage)
+if(unlocked('stars')&&!data.calm){
+ for(let i=0;i<5;i++)disk(Math.cos(t*3+i*1.25)*37,-6+Math.sin(t*3+i*1.25)*33,3,'#c293ff')
+}
+g.restore()}
 
 function scenery(a,z){
  let scroll=x+t*28
@@ -1173,7 +1355,7 @@ function hit(cause='Шипы'){if(immunity>0||rage>0||death>0||action.dragon>0)r
    if(!fly){v=710;y=Math.max(y,8)}
    return
   }
- }run.cause=cause;combo=0;damage++;if(shield){shield=false;immunity=.7;tone(185);return}burst(Math.min(W*.2,255),heroY(),red);navigator.vibrate?.(35);if(--hp>0){immunity=.85+data.up[0]*.1;tone(115);return}data.log.loss++;persist();saveRace();death=.48;tone(75,.28);held=false}
+ }run.cause=cause;combo=0;damage++;if(shield){shield=false;immunity=.7;tone(185);return}burst(Math.min(W*.2,255),heroY(),red);navigator.vibrate?.(35);if(--hp>0){immunity=.85+data.up[0]*.1+(unlocked('guard')?.15:0);tone(115);return}data.log.loss++;persist();saveRace();death=.48;tone(75,.28);held=false}
 function sync(){if(music.readyState)music.currentTime=(x/speed)%16}
 function reset(){resetStunt();resetAction();initRun();if(L!==21)for(const item of obs)item[4]=false;daily();beginRace();if(L===21){persist();freshRoad()}trail=[];rail=0;bonus=false;boost=focus=cd=wait=0;music.playbackRate=1;x=save;buffer=death=immunity=0;shield=!hard&&data.owned.includes(5);enter(Math.floor(x/span));sync();brand.textContent='ПОПЫТКА '+attempt+(training?' ⚑':'')}
 function show(s){
@@ -1186,7 +1368,7 @@ function show(s){
  powers.hidden=s!=='run';state=s;held=false;stunt.lastTap=-Infinity;stunt.heldTime=0;tools.hidden=s!=='menu';note.hidden=s!=='run';if(s==='run'){music.volume=.5;sync();music.play().catch(()=>{})}else music.pause();menu.hidden=s==='run';foot.hidden=s==='run';hud.hidden=s!=='run';pause.hidden=s!=='run';levels.hidden=practice.hidden=s!=='menu';hint.style.display=s==='menu'?'':'block'
 if(s==='menu'){apocalypse=false;lap=0;save=0;select(L);reset();brand.textContent='◈　ПУТЬ ТЕНИ';titleText.textContent='КОТАНА';play.textContent='▶　ИГРАТЬ';hint.textContent='Пробел или касание — прыжок'}
 else if(s!=='run'){titleText.textContent=s==='paused'?'ПАУЗА':'ФИНИШ';sub.textContent=level.textContent;play.textContent=s==='paused'?'▶　ДАЛЬШЕ':L<19&&!training?'▶　УРОВЕНЬ '+(L+2):'▶　ЕЩЁ РАЗ';hint.textContent='←　В МЕНЮ'}}
-function start(){if(state==="win"&&L<19&&!training)select(L+1);if(ctx?.state==='suspended')ctx.resume();if(state!=='paused'){for(let o of coins)o.got=false;attempt=1;save=0;reset()}tone(330);show('run')}
+function start(){if(state==="win"&&L<19&&!training)select(L+1);if(ctx?.state==='suspended')ctx.resume();if(state!=='paused'){for(let o of coins)o.got=false;attempt=1;save=0;if(!training&&L<20)data.campaignLevel=L;reset();persist()}tone(330);show('run')}
 function toggle(){if(state==='run')show('paused');else if(state==='paused')start()}
 function jump(){
  if(state!=='run'||death)return
@@ -1218,15 +1400,19 @@ if(L===21){
  let metres=Math.floor(distance());bar.value=(distance()%80)*1.25
  pct.textContent=metres+' м'
  if(apocalypse){
-  if(metres>(data.apocalypseRecord||0)){data.apocalypseRecord=metres;if(metres%10===0)persist()}
- }else if(metres>data.record){data.record=metres;if(metres%10===0)persist()}
+  if(metres>(data.apocalypseRecord||0)){data.apocalypseRecord=metres;if(metres===3000)unlockRewards();if(metres%10===0)persist()}
+ }else if(metres>data.record){data.record=metres;if(metres===1500)unlockRewards();if(metres%10===0)persist()}
  if(old!==j)extendRoad(j)
 }
 if(L!==21&&!training&&percent>(score[L]||0)){score[L]=percent;try{localStorage.kotana=JSON.stringify(score)}catch{}}
-if(x>=end){data.log.wins++;persist();if(!training&&L<20){saveRace();grade=1+Number(!damage)+Number(peak>=3)
+if(x>=end){data.log.wins++;if(!training&&L<20){saveRace();grade=1+Number(!damage)+Number(peak>=3)
 data.ratings[L]=Math.max(grade,data.ratings[L]||0)
 if(hard&&!data.elite.includes(L))data.elite.push(L)
-if(!data.wins.includes(L))data.wins.push(L);if(boss&&!data.kills.includes(L)){data.kills.push(L);data.stars++}persist()}tone(880,.45);show('win');return}
+if(!data.wins.includes(L))data.wins.push(L);if(boss&&!data.kills.includes(L)){data.kills.push(L);data.stars++}}
+const earned=unlockRewards();persist()
+tone(880,.45);show('win')
+if(earned.length)result.textContent+=(result.textContent?' · ':'')+'Награда '+earned.map(r=>r.title).join(', ')
+return}
 if(old!==j){if(eventName&&run.clean===damage){data.cash+=5;tone(900);persist()}enter(j);if(training)save=j*span;tone(660,.25)}
 if(L===21)roadTick(j)
 if(state==='run'){
@@ -1291,5 +1477,5 @@ let finger;c.onpointerdown=e=>{if(held&&finger!==undefined&&e.pointerId!==finger
 onkeydown=e=>{if(panel.open)return;if(!e.repeat&&e.code==='KeyJ')slashAction();if(!e.repeat&&e.code==='KeyK')dragonAction();if(e.code==='KeyD')ability(true);if(e.code==='KeyS')ability(false);if(['Space','ArrowUp','KeyW'].includes(e.code)){e.preventDefault();if(!e.repeat)state==='run'?jump():start()}else if(e.code==='Escape'||e.code==='KeyP')toggle();else if(state==='menu'&&e.key.startsWith('Arrow'))select(L+(e.key==='ArrowLeft'?-1:1));else if(e.code==='KeyR'&&state==='run'){saveRace();attempt++;reset()}}
 window.addEventListener('pagehide',()=>{if(state==='run')toggle();persist()})
 window.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='run')toggle()})
-onkeyup=e=>{if(['Space','ArrowUp','KeyW'].includes(e.code))held=false};onblur=()=>{if(state==='run')toggle()};onresize=backdrop;show('menu');requestAnimationFrame(frame)
+onkeyup=e=>{if(['Space','ArrowUp','KeyW'].includes(e.code))held=false};onblur=()=>{if(state==='run')toggle()};onresize=backdrop;unlockRewards();L=nextCampaign();show('menu');requestAnimationFrame(frame)
 </script></html>

@@ -330,7 +330,7 @@ function resetAction(){
   time:0, next:22+Math.random()*7, event:-1, ends:0, deck:[], count:0,
   pulse:0, threat:null, boss:null, wave:0, slash:0, cooldown:0,
   energy:0, chain:0, dragon:0, impact:0, rescue:true, reflected:0, ricochet:0,
-  wins:0, previous:data.apocalypseRecord||0
+  wins:0, previous:data.apocalypseRecord||0, target:speed*2.35, targetHit:false
  }
 }
 
@@ -352,13 +352,13 @@ function actionSound(cue){
  clip.play().catch(()=>{})
 }
 function slashAction(){
- if(!apocalypse||state!=='run'||death||action.cooldown>0)return
+ if(state!=='run'||death||action.cooldown>0)return
  action.cooldown=.36
  action.slash=.22
  actionSound('slash')
 }
 function dragonAction(){
- if(!apocalypse||state!=='run'||death||action.energy<100)return
+ if(state!=='run'||death||action.energy<100)return
  action.energy=0
  action.dragon=2.4
  action.threat=null
@@ -410,6 +410,41 @@ function launchThreat(kind){
  action.threat={kind,age:0,duration}
  actionSound('launch')
 }
+const stunt = {angle:0, left:0, heldTime:0, lastTap:-Infinity, clock:0}
+function resetStunt(){
+ Object.assign(stunt,{angle:0,left:0,heldTime:0,lastTap:-Infinity,clock:0})
+}
+function startFlip(){
+ stunt.left=tau
+ tone(580,.14)
+}
+function updateStunt(dt){
+ stunt.clock+=dt
+ stunt.heldTime=held?stunt.heldTime+dt:0
+ const rolling=stunt.heldTime>=.29&&(fly||y>5||held)
+ if(rolling&&stunt.left<.0001)stunt.left=tau
+ const rotation=Math.min(stunt.left,dt*tau/.38)
+ if(!rotation)return
+ stunt.angle=(stunt.angle+rotation)%tau
+ stunt.left-=rotation
+ if(stunt.left<.0001){
+  stunt.angle=stunt.left=0
+  if(!data.calm)burst(Math.min(W*.2,255),heroY(),'#ffbc54')
+ }
+}
+function tickTargets(){
+ const distanceToTarget=action.target-x
+ if(distanceToTarget<-50){
+  action.target+=speed*(4.75+Math.min(zone,5)*.11)
+  action.targetHit=false
+ }
+ if(action.targetHit||distanceToTarget<-40||distanceToTarget>105||(!action.slash&&!action.dragon))return
+ if(!action.dragon&&(fly?Math.abs(y-268)>86:y<28))return
+ action.targetHit=true
+ actionReward(true)
+ actionSound('blast')
+ burst(Math.min(W*.2,255)+distanceToTarget*Math.min(1,W/755),heroY(),'#ffc863')
+}
 function tickAction(dt){
  action.time+=dt
  action.cooldown=Math.max(0,action.cooldown-dt)
@@ -417,6 +452,7 @@ function tickAction(dt){
  action.dragon=Math.max(0,action.dragon-dt)
  action.impact=Math.max(0,action.impact-dt)
  action.ricochet=Math.max(0,action.ricochet-dt)
+ if(apocalypse){
  if(action.time>=action.next&&!action.boss)startEvent()
  if(action.boss&&!action.threat&&action.time>=action.boss.next){
   const hp=action.boss.hp
@@ -452,6 +488,7 @@ function tickAction(dt){
    if(action.boss)action.boss.next=action.time+(action.boss.hp>3?1.1:.7)
   }
  }
+ }else tickTargets()
  if(!action.slash&&!action.dragon)return
  for(const item of obs){
   const [p,n,ceiling,,gone,kind]=item
@@ -464,7 +501,11 @@ function tickAction(dt){
  }
 }
 function actionWarning(){
- if(!apocalypse)return ''
+ if(!apocalypse){
+  if(!data.tips||action.targetHit)return ''
+  const ahead=action.target-x
+  return ahead>0&&ahead<speed*.9?'✦ Цель · Удар в воздухе':''
+ }
  if(action.threat){
   const ready=action.threat.duration-action.threat.age<.34
   if(action.threat.kind==='missile')return ready?'ОТРАЗИ · УДАР':'Снаряд приближается'
@@ -492,6 +533,17 @@ function paintDragon(a,b,k,fire){
  g.restore()
 }
 function drawAction(a,z){
+ if(!apocalypse&&!action.targetHit){
+  const u=a+(action.target-x)*z
+  const b=fly?393:flip?125+103*z:660-103*z
+  if(u>0&&u<W){
+   g.save();g.translate(u,b);g.scale(z,z);g.rotate(action.time*3)
+   poly('#ffc875',0,-24,24,0,0,24,-24,0)
+   poly('#482138',0,-19,19,0,0,19,-19,0)
+   disk(0,0,8,'#fff291')
+   g.restore()
+  }
+ }
  const event=action.time<action.ends?action.event:-1
  const b=heroY()
  if(event===0)paintDragon(a-(40+Math.max(0,hp-1)*32)*z,b-26,1.3*z,false)
@@ -1045,8 +1097,8 @@ function scenery(a,z){
 }
 function render(){
  g.save()
- const active=apocalypse&&state==='run'
- if(active&&!data.calm){
+ const active=state==='run'
+ if(active&&!data.calm&&(apocalypse||action.impact)){
   const hyper=action.event===2&&action.time<action.ends
   const factor=hyper?.9:1+action.impact*.07
   g.translate(W/2+Math.sin(t*90)*action.impact*18,H/2)
@@ -1094,7 +1146,7 @@ if(state==='run'){
  g.restore();for(let p of sparks)rect(p.a,p.b,8,8,p.color)
 }
 if(state==='run')companions(a,z)
-g.save();if(immunity>0&&Math.sin(t*38)>0)g.globalAlpha=.52;g.translate(a,heroY());g.scale(z,z);if(tiny)g.scale(.57,.57);if(death){g.rotate(death*16);g.scale(death/.48,death/.48)}if(rage)disk(0,0,39,'#ff760bbb');if(shield){g.strokeStyle=neon;g.lineWidth=3;g.beginPath();g.arc(0,0,39,0,tau);g.stroke()}cat(0,0,flip?-1:1);g.restore()
+g.save();if(immunity>0&&Math.sin(t*38)>0)g.globalAlpha=.52;g.translate(a,heroY());g.scale(z,z);if(tiny)g.scale(.57,.57);if(death){g.rotate(death*16);g.scale(death/.48,death/.48)}if(rage)disk(0,0,39,'#ff760bbb');if(shield){g.strokeStyle=neon;g.lineWidth=3;g.beginPath();g.arc(0,0,39,0,tau);g.stroke()}g.rotate((flip?-1:1)*stunt.angle);cat(0,0,flip?-1:1);g.restore()
 g.restore();if(!data.calm&&death>0)rect(0,0,W,H,'rgba(239,58,27,'+death+')')}
 
 function heroY(){return fly?125+y:(flip?125:660)+(flip?1:-1)*(24+y)*Math.min(1,W/755)}
@@ -1104,7 +1156,7 @@ function enter(j){
  let type=L===21?special[j]:''
  tiny=type==='mini';wall=type==='wall'
  eventName=L===21&&j&&!type&&Math.random()<.57?['Метеоры','Землетрясение','Погоня'][Math.floor(Math.random()*3)]:''
-if(fly){held=false;buffer=0}air=true;zone=j;flip=modes[j]===1;fly=modes[j]===2;y=fly?268:0;v=0;note.textContent=fly?'✈  Удерживай для подъёма · Отпусти для спуска':flip?'↓  Касание — прыжок вниз':boss&&j===modes.length-1?'♛ '+lords[world]+' · Отбивай заряды прыжком':'Коснись дважды для двойного прыжка'
+if(fly){held=false;buffer=0}air=true;zone=j;flip=modes[j]===1;fly=modes[j]===2;y=fly?268:0;v=0;note.textContent=fly?'✈ Удерживай для подъёма и сальто':flip?'↓  Касание — прыжок вниз':boss&&j===modes.length-1?'♛ '+lords[world]+' · Отбивай заряды прыжком':'Два касания · сальто. Удержание · серия сальто'
  if(eventName){
  note.textContent=eventName+' · Пройди без удара за +5 ◉'
  run.clean=damage
@@ -1112,7 +1164,7 @@ if(fly){held=false;buffer=0}air=true;zone=j;flip=modes[j]===1;fly=modes[j]===2;y
  if(type)note.textContent=({wall:'Бег по стене · Касание — оттолкнуться',warp:'Портал перенесёт на потолок',gold:'Двойной прыжок в золотое кольцо',mini:'Мини-портал · Уменьшение',boss:'♛ Зона босса'})[type]
 }
 let immunity=0
-function hit(cause='Шипы'){if(immunity>0||rage>0||death>0||apocalypse&&action.dragon>0)return;
+function hit(cause='Шипы'){if(immunity>0||rage>0||death>0||action.dragon>0)return;
  if(apocalypse){
   action.chain=0;action.impact=.22;actionSound('blast')
   if(action.rescue&&hp===1&&!shield){
@@ -1123,20 +1175,31 @@ function hit(cause='Шипы'){if(immunity>0||rage>0||death>0||apocalypse&&actio
   }
  }run.cause=cause;combo=0;damage++;if(shield){shield=false;immunity=.7;tone(185);return}burst(Math.min(W*.2,255),heroY(),red);navigator.vibrate?.(35);if(--hp>0){immunity=.85+data.up[0]*.1;tone(115);return}data.log.loss++;persist();saveRace();death=.48;tone(75,.28);held=false}
 function sync(){if(music.readyState)music.currentTime=(x/speed)%16}
-function reset(){resetAction();initRun();if(L!==21)for(const item of obs)item[4]=false;daily();beginRace();if(L===21){persist();freshRoad()}trail=[];rail=0;bonus=false;boost=focus=cd=wait=0;music.playbackRate=1;x=save;buffer=death=immunity=0;shield=!hard&&data.owned.includes(5);enter(Math.floor(x/span));sync();brand.textContent='ПОПЫТКА '+attempt+(training?' ⚑':'')}
+function reset(){resetStunt();resetAction();initRun();if(L!==21)for(const item of obs)item[4]=false;daily();beginRace();if(L===21){persist();freshRoad()}trail=[];rail=0;bonus=false;boost=focus=cd=wait=0;music.playbackRate=1;x=save;buffer=death=immunity=0;shield=!hard&&data.owned.includes(5);enter(Math.floor(x/span));sync();brand.textContent='ПОПЫТКА '+attempt+(training?' ⚑':'')}
 function show(s){
  result.className='';$('notice').textContent=''
  hud.style.whiteSpace=L===21?"nowrap":"";bar.style.width=L===21?"45%":"";
  $('apocalypse').hidden=s!=='menu'
- $('action-controls').hidden=s!=='run'||!apocalypse
+ $('action-controls').hidden=s!=='run'
  if(s==='menu'&&state==='paused'){saveRace();persist()}
  loadout.hidden=s!=='menu';result.textContent=s==='win'&&grade?stars(grade)+' · Серия '+peak+(hard?' · ☠ Затмение ✓':''):''
- powers.hidden=s!=='run';state=s;held=false;tools.hidden=s!=='menu';note.hidden=s!=='run';if(s==='run'){music.volume=.5;sync();music.play().catch(()=>{})}else music.pause();menu.hidden=s==='run';foot.hidden=s==='run';hud.hidden=s!=='run';pause.hidden=s!=='run';levels.hidden=practice.hidden=s!=='menu';hint.style.display=s==='menu'?'':'block'
+ powers.hidden=s!=='run';state=s;held=false;stunt.lastTap=-Infinity;stunt.heldTime=0;tools.hidden=s!=='menu';note.hidden=s!=='run';if(s==='run'){music.volume=.5;sync();music.play().catch(()=>{})}else music.pause();menu.hidden=s==='run';foot.hidden=s==='run';hud.hidden=s!=='run';pause.hidden=s!=='run';levels.hidden=practice.hidden=s!=='menu';hint.style.display=s==='menu'?'':'block'
 if(s==='menu'){apocalypse=false;lap=0;save=0;select(L);reset();brand.textContent='◈　ПУТЬ ТЕНИ';titleText.textContent='КОТАНА';play.textContent='▶　ИГРАТЬ';hint.textContent='Пробел или касание — прыжок'}
 else if(s!=='run'){titleText.textContent=s==='paused'?'ПАУЗА':'ФИНИШ';sub.textContent=level.textContent;play.textContent=s==='paused'?'▶　ДАЛЬШЕ':L<19&&!training?'▶　УРОВЕНЬ '+(L+2):'▶　ЕЩЁ РАЗ';hint.textContent='←　В МЕНЮ'}}
 function start(){if(state==="win"&&L<19&&!training)select(L+1);if(ctx?.state==='suspended')ctx.resume();if(state!=='paused'){for(let o of coins)o.got=false;attempt=1;save=0;reset()}tone(330);show('run')}
 function toggle(){if(state==='run')show('paused');else if(state==='paused')start()}
-function jump(){if(state==='run'){if(ctx?.state==='suspended')ctx.resume();if(!fly&&air&&y>5&&v<610){v=710;air=false;buffer=0;tone(720);burst(Math.min(W*.2,255),heroY(),neon)}else buffer=.12;held=true}}
+function jump(){
+ if(state!=='run'||death)return
+ if(ctx?.state==='suspended')ctx.resume()
+ const twice=stunt.clock-stunt.lastTap<=.32
+ const doubleJump=!fly&&air&&y>5&&v<610
+ if(doubleJump){v=710;air=false;buffer=0}
+ else if(!fly)buffer=.12
+ if(twice||doubleJump)startFlip()
+ stunt.lastTap=stunt.clock
+ stunt.heldTime=0
+ held=true
+}
 function step(dt){
 if(death>0){death-=dt;if(death<=0){if(L===21){persist();show('over');titleText.textContent=Math.floor(distance())+' М';finishBoard();return}attempt++;reset()}return}
 if(!run.started){run.started=true;data.log.runs++;persist()}
@@ -1147,7 +1210,7 @@ if(fly){v=Math.max(-340,Math.min(340,v+(held?-950:950)*dt));y=Math.min(510,Math.
 else{if((held||buffer>0)&&y===0){v=705;buffer=0;tone(490)}
 buffer-=dt;v-=1850*dt;y=Math.max(0,y+v*dt);if(!y){v=0;air=true}}
 if(rail>x){y=227;v=0;held=false;buffer=0}
-else if(rail){rail=0;note.textContent='Коснись дважды для двойного прыжка'}
+else if(rail){rail=0;note.textContent='Два касания · сальто. Удержание · серия сальто'}
 let old=Math.floor(x/span);x+=speed*dt;let j=Math.floor(x/span)
 record(dt/(boost?2:focus?.52:pace()));perfect()
 let percent=Math.min(100,Math.floor(x/end*100));bar.value=percent;pct.textContent=percent+'%'
@@ -1166,7 +1229,11 @@ if(hard&&!data.elite.includes(L))data.elite.push(L)
 if(!data.wins.includes(L))data.wins.push(L);if(boss&&!data.kills.includes(L)){data.kills.push(L);data.stars++}persist()}tone(880,.45);show('win');return}
 if(old!==j){if(eventName&&run.clean===damage){data.cash+=5;tone(900);persist()}enter(j);if(training)save=j*span;tone(660,.25)}
 if(L===21)roadTick(j)
-if(apocalypse&&state==='run')tickAction(dt/actionRate())
+if(state==='run'){
+ const realtime=dt/actionRate()
+ updateStunt(realtime)
+ tickAction(realtime)
+}
 for(let o of coins)if(!o.got&&(!o.secret||bonus||y>205)&&Math.abs(o.p-x)<35&&Math.abs(zoneY(o)-heroY())<(o.secret?60:data.owned.includes(4)||run.buffs[6]?195:55)){o.got=true;if(o.secret&&!bonus){bonus=true;rail=2.1*speed;note.textContent='✦ Тайная тропа';tone(1100)}if(!training&&L!==20){daily();if(o.star)data.stars++;else{data.cash+=1+run.buffs[4];data.today++
 if(L===21&&++run.coins%100===0&&hp<3){hp++;tone(1350);note.textContent='100 монет · +1 жизнь'}}persist()}tone(940,.07)}
 if(fly){
@@ -1199,7 +1266,7 @@ function frame(now){let dt=Math.min(.05,(now-last)/1000);last=now;if(state!=='pa
  for(let p of sparks){p.life-=dt;p.a+=p.u*dt;p.b+=p.v*dt;p.v+=dt*850}sparks=sparks.filter(p=>p.life>0)
  for(let key of [dash,slow])key.style.opacity=(key===dash?cd:wait)?'.65':'1'
  dash.textContent=cd?'» '+Math.ceil(cd):'» Рывок';slow.textContent=wait?'◷ '+Math.ceil(wait):'◷ Время'
- if(apocalypse){
+ {
   const ready=action.energy>=100
   $('blade').disabled=action.cooldown>0
   $('dragon').disabled=!ready
@@ -1220,7 +1287,7 @@ while(state==='run'&&dt>0){let h=Math.min(dt,1/120);step(h);dt-=h}if(state==="ru
 play.onclick=start;pause.onclick=toggle;hint.onclick=()=>{if(state!=='menu')show('menu')};prev.onclick=()=>select(L-1);next.onclick=()=>select(L+1)
 practice.onclick=()=>{hard=false;configure();training=!training;practice.classList.toggle('on',training)}
 sound.onclick=()=>{muted=!muted;music.muted=muted;waves.setAttribute('d',muted?'M16 8L23 16M23 8L16 16':'M16 8Q20 12 16 16M19 5Q26 12 19 19');tone(350)}
-let finger;c.onpointerdown=e=>{finger=e.pointerId;jump()};onpointerup=onpointercancel=e=>{if(finger===e.pointerId)held=false}
+let finger;c.onpointerdown=e=>{if(held&&finger!==undefined&&e.pointerId!==finger)return;finger=e.pointerId;jump()};onpointerup=onpointercancel=e=>{if(finger===e.pointerId){held=false;finger=undefined}}
 onkeydown=e=>{if(panel.open)return;if(!e.repeat&&e.code==='KeyJ')slashAction();if(!e.repeat&&e.code==='KeyK')dragonAction();if(e.code==='KeyD')ability(true);if(e.code==='KeyS')ability(false);if(['Space','ArrowUp','KeyW'].includes(e.code)){e.preventDefault();if(!e.repeat)state==='run'?jump():start()}else if(e.code==='Escape'||e.code==='KeyP')toggle();else if(state==='menu'&&e.key.startsWith('Arrow'))select(L+(e.key==='ArrowLeft'?-1:1));else if(e.code==='KeyR'&&state==='run'){saveRace();attempt++;reset()}}
 window.addEventListener('pagehide',()=>{if(state==='run')toggle();persist()})
 window.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='run')toggle()})

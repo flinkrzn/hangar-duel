@@ -109,19 +109,19 @@ function chest(){
 }
 function rare(){data.skin=6;persist();storefront()}
 const rewards=[
- {id:'first', title:'Первый шаг', kind:'Монеты', detail:'15 монет', hint:'Пройди 1 уровень', goal:1, metric:'wins', coin:15, mark:'Ⅰ', color:'#ffb36b'},
- {id:'silk', title:'Алый шарф', kind:'Эволюция', detail:'Новый шарф и металлическая маска', hint:'Пройди 3 разных уровня', goal:3, metric:'wins', outfit:1, mark:'Ⅱ', color:'#ff756a'},
+ {id:'first', title:'Первый шаг', kind:'Монеты', detail:'15 монет', hint:'Пройди 1 уровень', goal:1, metric:'wins', coin:15, mark:'I', color:'#ffb36b'},
+ {id:'silk', title:'Алый шарф', kind:'Эволюция', detail:'Новый шарф и металлическая маска', hint:'Пройди 3 разных уровня', goal:3, metric:'wins', outfit:1, mark:'II', color:'#ff756a'},
  {id:'spark', title:'Искра', kind:'Улучшение', detail:'Удары дают на 2 пункта заряда больше', hint:'Пройди 5 разных уровней', goal:5, metric:'wins', mark:'✦', color:'#ffd776'},
  {id:'dash', title:'Лёгкий шаг', kind:'Улучшение', detail:'Рывок восстанавливается на 0,25 с быстрее', hint:'Пройди 7 разных уровней', goal:7, metric:'wins', mark:'»', color:'#6ae7ce'},
- {id:'plate', title:'Лунная броня', kind:'Эволюция', detail:'Наплечники и серебряный плащ', hint:'Пройди 10 разных уровней', goal:10, metric:'wins', outfit:2, mark:'Ⅲ', color:'#9dc9ff'},
+ {id:'plate', title:'Лунная броня', kind:'Эволюция', detail:'Наплечники и серебряный плащ', hint:'Пройди 10 разных уровней', goal:10, metric:'wins', outfit:2, mark:'III', color:'#9dc9ff'},
  {id:'focus', title:'Тишина в бою', kind:'Улучшение', detail:'Замедление длится на 0,2 с дольше', hint:'Пройди 12 разных уровней', goal:12, metric:'wins', mark:'◷', color:'#82e6e3'},
  {id:'guard', title:'Стойкость', kind:'Улучшение', detail:'После потери сердца защита длится на 0,15 с дольше', hint:'Пройди 15 разных уровней', goal:15, metric:'wins', mark:'◇', color:'#af9cff'},
  {id:'flame', title:'Огненная печать', kind:'Улучшение', detail:'Огненный дракон остаётся на 0,25 с дольше', hint:'Пройди 17 разных уровней', goal:17, metric:'wins', mark:'✹', color:'#ffac77'},
- {id:'master', title:'Страж четырёх миров', kind:'Эволюция', detail:'Золотые доспехи и плащ', hint:'Пройди все 20 уровней', goal:20, metric:'wins', outfit:3, mark:'Ⅳ', color:'#ffca66'},
+ {id:'master', title:'Страж четырёх миров', kind:'Эволюция', detail:'Золотые доспехи и плащ', hint:'Пройди все 20 уровней', goal:20, metric:'wins', outfit:3, mark:'IV', color:'#ffca66'},
  {id:'stars', title:'Созвездие', kind:'Коллекция', detail:'80 монет и фиолетовая аура', hint:'Собери 45 звёзд на карте', goal:45, metric:'stars', coin:80, aura:true, mark:'★', color:'#c293ff'},
  {id:'road', title:'Дальняя дорога', kind:'Коллекция', detail:'60 монет', hint:'Пробеги 1500 м в обычном забеге', goal:1500, metric:'distance', coin:60, mark:'∞', color:'#63dcda'},
- {id:'doom', title:'Переживший бурю', kind:'Коллекция', detail:'90 монет', hint:'Пробеги 3000 м в «Апокалипсисе»', goal:3000, metric:'doom', coin:90, mark:'ϟ', color:'#ff876d'},
- {id:'legend', title:'Чёрное золото', kind:'Эволюция', detail:'Драконья корона и тёмные доспехи', hint:'Пройди 10 разных уровней на хардкоре', goal:10, metric:'elite', outfit:4, mark:'Ⅴ', color:'#ffe298'}
+ {id:'doom', title:'Переживший бурю', kind:'Коллекция', detail:'90 монет', hint:'Пробеги 3000 м в «Апокалипсисе»', goal:3000, metric:'doom', coin:90, mark:'✷', color:'#ff876d'},
+ {id:'legend', title:'Чёрное золото', kind:'Эволюция', detail:'Драконья корона и тёмные доспехи', hint:'Пройди 10 разных уровней на хардкоре', goal:10, metric:'elite', outfit:4, mark:'V', color:'#ffe298'}
 ]
 function progressValue(metric){
  if(metric==='wins'||metric==='elite')return new Set(data[metric]).size
